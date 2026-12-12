@@ -1,0 +1,19 @@
+# Carga automática mensal (opcional). Crie o secret DATABASE_URL no GitHub:
+# postgresql+psycopg2://postgres.REF:SENHA@aws-0-sa-east-1.pooler.supabase.com:5432/postgres?sslmode=require
+name: ETL caju
+on:
+  schedule:
+    - cron: "17 9 10 * *"   # dia 10 de cada mês, 06:17 (Fortaleza)
+  workflow_dispatch:
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python etl.py --ano-ini 2005
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
